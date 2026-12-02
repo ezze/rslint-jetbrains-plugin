@@ -57,7 +57,7 @@ jobs:
   # Publishes the coverage of main as a shields.io endpoint JSON to the "badges" branch, read by the README badge.
   coverage-badge:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
