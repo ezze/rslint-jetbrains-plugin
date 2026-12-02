@@ -18,6 +18,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
+          # Tags are needed to name the bundled rstack-editor version.
+          fetch-depth: 0
 
       - uses: ./.github/actions/setup
 
@@ -40,4 +44,22 @@ jobs:
             echo "::error::CHANGELOG.md has no section for $version"
             exit 1
           fi
+          since_build=$(grep '^pluginSinceBuild=' gradle.properties | cut -d= -f2)
+          core_version=$(node -p "require('./worker/package.json').devDependencies['@rslint/core']")
+          git -C rstack-editor fetch -q --tags
+          worker_version=$(git -C rstack-editor describe --tags --exact-match 2>/dev/null || git -C rstack-editor rev-parse --short HEAD)
+          cat >> release-notes.md <<EOF
+
+          ### Installation
+
+          Download \`rslint-jetbrains-plugin-$version.zip\` below and install it via Settings → Plugins → ⚙ → Install Plugin from Disk.
+
+          ### Compatibility
+
+          - JetBrains IDEs with JavaScript support, build $since_build and newer.
+          - Tested with \`@rslint/core\` $core_version, which must be installed in the project.
+          - Bundled lint worker from [rstack-editor](https://github.com/rstackjs/rstack-editor/tree/$worker_version) $worker_version (MIT License).
+
+          This is an unofficial plugin, not affiliated with or endorsed by the Rslint project.
+          EOF
           gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --title "$tag" --notes-file release-notes.md

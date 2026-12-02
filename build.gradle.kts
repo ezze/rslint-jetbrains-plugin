@@ -1,4 +1,5 @@
 import org.jetbrains.changelog.Changelog
+import org.jetbrains.changelog.date
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -82,7 +83,9 @@ intellijPlatform {
 }
 
 changelog {
-    repositoryUrl = "https://github.com/ezze/rslint-jetbrains-plugin"
+    // Sections are headed as "## 1.2.3 (2026-12-31)" and "## Unreleased".
+    header = provider { "${version.get()} (${date()})" }
+    unreleasedTerm = "Unreleased"
 }
 
 val workerDirectory = layout.projectDirectory.dir("worker")
