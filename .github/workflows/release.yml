@@ -4,16 +4,19 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  # Build and tests must pass before publishing.
+  checks:
     uses: ./.github/workflows/build.yml
 
   release:
-    needs: build
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
 
       - uses: actions/download-artifact@v8
         with:
@@ -30,4 +33,8 @@ jobs:
             echo "::error::Release $tag already exists, bump pluginVersion in gradle.properties"
             exit 1
           fi
-          gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          if ! ./gradlew getChangelog --project-version="$version" --no-header --no-summary -q > release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --title "$tag" --notes-file release-notes.md

@@ -41,7 +41,7 @@ private fun documentEnd(document: Document): Position {
     return Position(line, document.getLineEndOffset(line) - document.getLineStartOffset(line))
 }
 
-private fun applyTextEdits(document: Document, edits: List<TextEdit>) {
+internal fun applyTextEdits(document: Document, edits: List<TextEdit>) {
     val ranges = edits
         .map { Triple(offset(document, it.range.start), offset(document, it.range.end), it.newText) }
         .sortedByDescending { it.first }

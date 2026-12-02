@@ -83,7 +83,7 @@ class RslintLspClientDescriptor(
     private fun workerPath(): Path {
         val plugin = PluginManagerCore.getPlugin(PluginId.getId(PLUGIN_ID))
             ?: throw ExecutionException("Rslint plugin descriptor is not found")
-        return plugin.pluginPath.resolve("worker/lint-worker.js")
+        return plugin.pluginPath.resolve("worker/lint-worker.cjs")
     }
 
     private companion object {

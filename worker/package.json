@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "vscode-jsonrpc": "^8.2.1"
   },
   "devDependencies": {
+    "@rslint/core": "0.10.1",
     "esbuild": "^0.28.2"
   },
   "packageManager": "pnpm@12.25.1"

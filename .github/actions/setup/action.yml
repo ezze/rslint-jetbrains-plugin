@@ -1,0 +1,21 @@
+name: Setup
+description: Sets up JDK, pnpm, Node.js and Gradle for building the plugin
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 25
+
+    - uses: pnpm/action-setup@v6
+      with:
+        package_json_file: worker/package.json
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+        cache-dependency-path: worker/pnpm-lock.yaml
+
+    - uses: gradle/actions/setup-gradle@v6

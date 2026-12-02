@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -14,22 +15,7 @@ jobs:
         with:
           submodules: true
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 25
-
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: worker/package.json
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: worker/pnpm-lock.yaml
-
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: ./.github/actions/setup
 
       - run: ./gradlew buildPlugin
 
@@ -38,3 +24,20 @@ jobs:
           name: plugin
           path: build/distributions/*.zip
           if-no-files-found: error
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: ./.github/actions/setup
+
+      - run: ./gradlew check
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-reports
+          path: build/reports/tests

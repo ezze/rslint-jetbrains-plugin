@@ -46,7 +46,7 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
             lateinit var manualRadioCell: Cell<JBRadioButton>
             buttonsGroup {
                 row {
-                    disabledRadioCell = radioButton("Disable Rslint configuration", RslintMode.DISABLED)
+                    disabledRadioCell = radioButton("Disable Rslint", RslintMode.DISABLED)
                 }
                 row {
                     radioButton("Automatic Rslint configuration", RslintMode.AUTOMATIC)
@@ -101,7 +101,7 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
                             .enabledIf(configFileRadioButton.selected)
                     }
                 }.bind(state::useConfigFile)
-            }.enabledIf(manualRadioCell.selected)
+            }.visibleIf(manualRadioCell.selected)
             row("Run for files:") {
                 textField()
                     .align(AlignX.FILL)

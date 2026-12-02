@@ -1,12 +1,15 @@
 <idea-plugin>
     <id>org.ezze.rslint</id>
-    <name>Rslint</name>
+    <name>Rslint (unofficial)</name>
     <vendor>Dmitriy Pushkov</vendor>
     <description><![CDATA[
         <p>Integrates <a href="https://rslint.rs">Rslint</a> through its language server: diagnostics,
         quick fixes and fixing all problems in a file, manually or on save.</p>
         <p>Rslint is resolved from the project's <code>node_modules/@rslint/core</code>
         and runs with the project's Node.js interpreter.</p>
+        <p>This is an unofficial community plugin, not affiliated with or endorsed by the Rslint project.
+        The bundled lint worker comes from <a href="https://github.com/rstackjs/rstack-editor">rstack-editor</a>
+        (MIT License).</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>

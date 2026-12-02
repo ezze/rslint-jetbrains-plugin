@@ -11,7 +11,7 @@ const distDirectory = path.join(workerDirectory, 'dist');
 // its runtime dependencies are resolved from this package.
 await build({
   entryPoints: [path.join(rstackEditorDirectory, 'packages/vscode/src/stacks/lint/worker/main.ts')],
-  outfile: path.join(distDirectory, 'lint-worker.js'),
+  outfile: path.join(distDirectory, 'lint-worker.cjs'),
   bundle: true,
   platform: 'node',
   format: 'cjs',
