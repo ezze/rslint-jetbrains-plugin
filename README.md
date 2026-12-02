@@ -1,9 +1,9 @@
-# <img src="src/main/resources/META-INF/pluginIcon.svg" width="32" height="32" alt=""> Rslint (unofficial)
+# <img src="src/main/resources/META-INF/pluginIcon.svg" width="32" height="32" alt=""> rslint-jetbrains-plugin
 
 [![Latest release](https://img.shields.io/github/v/release/ezze/rslint-jetbrains-plugin)](https://github.com/ezze/rslint-jetbrains-plugin/releases/latest)
 [![Build](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml/badge.svg)](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml)
 
-Integrates [Rslint](https://rslint.rs) into JetBrains IDEs with JavaScript support (WebStorm, IntelliJ IDEA Ultimate, PhpStorm, PyCharm Professional, GoLand, RubyMine, Rider; 2026.3+) through its language server:
+Unofficial plugin integrating [Rslint](https://rslint.rs) into JetBrains IDEs with JavaScript support (WebStorm, IntelliJ IDEA Ultimate, PhpStorm, PyCharm Professional, GoLand, RubyMine, Rider; 2026.3+) through its language server:
 
 - errors and warnings right in the editor;
 - quick fixes on Alt+Enter, including disabling a rule for a line;
@@ -37,7 +37,7 @@ Settings → Languages & Frameworks → JavaScript → Code Quality Tools → Rs
 
 ## Development
 
-Requires pnpm, Node.js and a JDK to run Gradle (Gradle provisions JDK 25 for compilation itself).
+Requires pnpm, Node.js and a JDK 17+ to run Gradle.
 
 ```bash
 $ git submodule update --init
@@ -46,14 +46,22 @@ $ ./gradlew check
 ```
 
 - `buildPlugin` writes the plugin archive to `build/distributions`.
-- `check` runs the plugin tests and the worker tests, which start the bundled worker with the pinned `@rslint/core` through LSP.
+- `check` runs the plugin unit and integration tests (the latter start the bundled worker with the `@rslint/core` version pinned in `worker/package.json` through the IDE LSP client), the worker tests and the coverage verification (at least 80% of lines).
+- `koverHtmlReport` writes the coverage report to `build/reports/kover/html`.
 - `runIde` starts a sandbox IDE with the plugin.
+
+The IDE to build and test against is found automatically: an installed WebStorm or IntelliJ IDEA Ultimate of the minimal supported branch (see `pluginSinceBuild` in `gradle.properties`) is used together with its bundled JetBrains Runtime, so nothing is downloaded. Standard installation locations are searched, including JetBrains Toolbox ones. If no suitable IDE is found, as well as in CI, Gradle downloads the IDE (several GB) and a JDK 25.
+
+The search is controlled by Gradle properties of this project, set with `-P` or in `~/.gradle/gradle.properties`:
+
+- `rslintJetbrainsPlugin.platformPath`: path to the IDE installation to use.
+- `rslintJetbrainsPlugin.downloadPlatform=true`: always download the IDE.
 
 ## Releasing
 
 1. Describe the changes in `CHANGELOG.md` under `[Unreleased]`, then move them to the new version section with `./gradlew patchChangelog` and bump `pluginVersion` in `gradle.properties`.
 2. Push to `main`.
-3. Run the Release workflow manually in GitHub Actions. It runs the build and the tests, and only if both succeed, creates the `v<pluginVersion>` release with the plugin archive and the version's `CHANGELOG.md` section as release notes.
+3. Run the Release workflow manually in GitHub Actions. It runs the build and the tests, and only if both succeed, creates the `v<pluginVersion>` tag on the built commit and the release with the plugin archive and the version's `CHANGELOG.md` section as release notes. Tags are not created manually.
 
 ## Credits and licenses
 

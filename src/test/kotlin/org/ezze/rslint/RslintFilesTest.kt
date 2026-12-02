@@ -66,6 +66,26 @@ class RslintFilesTest : RslintTestCase() {
         assertEquals(RslintServerSetup(directory("app"), directory("tools/rslint"), null), setup)
     }
 
+    fun `test manual mode requires the selected package`() {
+        createFile("rslint.config.ts")
+        createCorePackage("node_modules/@rslint/core")
+        settings.mode = RslintMode.MANUAL
+
+        assertNull(resolveServerSetup(project, createFile("src/index.ts")))
+
+        settings.rslintPackage = "/missing/rslint"
+        assertNull(resolveServerSetup(project, createFile("src/main.ts")))
+    }
+
+    fun `test manual mode requires the selected config file`() {
+        settings.mode = RslintMode.MANUAL
+        settings.rslintPackage = createCorePackage("tools/rslint").path
+        settings.useConfigFile = true
+        settings.configFile = "/missing/rslint.config.ts"
+
+        assertNull(resolveServerSetup(project, createFile("src/index.ts")))
+    }
+
     fun `test linted files match the files pattern outside node_modules`() {
         assertTrue(isLintedFile(project, createFile("src/index.tsx")))
         assertTrue(isLintedFile(project, createFile("index.mjs")))

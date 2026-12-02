@@ -55,9 +55,7 @@ fun resolveServerSetup(project: Project, file: VirtualFile): RslintServerSetup? 
             RslintServerSetup(configDirectory, coreDirectory, null)
         }
         RslintMode.MANUAL -> {
-            val coreDirectory = state.rslintPackage?.let(LocalFileSystem.getInstance()::findFileByPath)
-                ?: findConfigDirectory(file)?.let(::findCoreDirectory)
-                ?: return null
+            val coreDirectory = state.rslintPackage?.let(LocalFileSystem.getInstance()::findFileByPath) ?: return null
             if (state.useConfigFile) {
                 val configFile = state.configFile?.let(LocalFileSystem.getInstance()::findFileByPath) ?: return null
                 RslintServerSetup(configFile.parent, coreDirectory, configFile)

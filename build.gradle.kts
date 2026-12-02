@@ -1,18 +1,44 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     id("org.jetbrains.kotlin.jvm") version "2.5.0"
     id("org.jetbrains.intellij.platform") version "2.20.1"
     id("org.jetbrains.changelog") version "2.5.0"
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
 group = providers.gradleProperty("pluginGroup").get()
 version = providers.gradleProperty("pluginVersion").get()
 
+// Set by settings.gradle.kts when an installed IDE of the target platform is found.
+val localPlatform: File? = (extra.properties["rslintJetbrainsPlugin.localPlatform"] as String?)?.let(::File)
+val localRuntime: File? = localPlatform?.let { platform ->
+    listOf("jbr", "Contents/jbr/Contents/Home").map(platform::resolve).firstOrNull(File::isDirectory)
+}
+
 kotlin {
-    jvmToolchain(25)
+    if (localRuntime == null) {
+        jvmToolchain(25)
+    } else {
+        compilerOptions.jvmTarget = JvmTarget.JVM_25
+    }
+}
+
+if (localRuntime != null) {
+    // The IntelliJ Platform plugin sets a JDK toolchain convention, which can't be resolved without provisioning.
+    // There are no Java sources, so Java tasks just use the JDK running Gradle, whatever its target is.
+    tasks.withType<KotlinJvmCompile>().configureEach {
+        kotlinJavaToolchain.jdk.use(localRuntime, JavaVersion.VERSION_25)
+        jvmTargetValidationMode = JvmTargetValidationMode.IGNORE
+    }
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
+    }
 }
 
 repositories {
@@ -27,7 +53,11 @@ dependencies {
     testImplementation("org.opentest4j:opentest4j:1.3.0")
 
     intellijPlatform {
-        webstorm(providers.gradleProperty("platformVersion"))
+        if (localPlatform != null) {
+            local(localPlatform.path)
+        } else {
+            webstorm(providers.gradleProperty("platformVersion"))
+        }
         bundledPlugin("JavaScript")
         testFramework(TestFrameworkType.Platform)
     }
@@ -78,7 +108,8 @@ val buildWorker = tasks.register<Exec>("buildWorker") {
     outputs.dir(workerDirectory.dir("dist"))
 }
 
-tasks.named<PrepareSandboxTask>("prepareSandbox") {
+// The worker is needed in the sandboxes of the IDE, tests and searchable options alike.
+tasks.withType<PrepareSandboxTask>().configureEach {
     dependsOn(buildWorker)
     from(workerDirectory.dir("dist")) {
         into(intellijPlatform.projectName.map { "$it/worker" })
@@ -98,4 +129,14 @@ val testWorker = tasks.register<Exec>("testWorker") {
 
 tasks.named("check") {
     dependsOn(testWorker)
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(80)
+            }
+        }
+    }
 }

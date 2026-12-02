@@ -1,14 +1,10 @@
 package org.ezze.rslint
 
-import java.io.File
 import org.ezze.rslint.settings.RslintMode
 
 class RslintLspClientDescriptorTest : RslintTestCase() {
     fun `test worker command line passes the core package and the selected config`() {
-        val node = System.getenv("PATH").split(File.pathSeparator)
-            .map { File(it, "node") }
-            .firstOrNull { it.canExecute() }
-            ?: error("Node.js is required for tests")
+        val node = findNode()
         val configFile = createFile("app/custom-lint.config.mjs")
         val coreDirectory = directory("tools/rslint")
         settings.mode = RslintMode.MANUAL

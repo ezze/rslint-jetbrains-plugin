@@ -6,6 +6,7 @@ import com.intellij.javascript.nodejs.util.NodePackage
 import com.intellij.javascript.nodejs.util.NodePackageField
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.options.BoundSearchableConfigurable
+import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.platform.lsp.api.LspClientManager
@@ -27,6 +28,10 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
 
     private lateinit var manualRadioButton: JBRadioButton
 
+    private lateinit var configFileRadioButton: JBRadioButton
+
+    private lateinit var dialogPanel: DialogPanel
+
     lateinit var fixOnSaveCheckBox: JBCheckBox
         private set
 
@@ -41,7 +46,7 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
         val state = RslintSettings.getInstance(project).state
         val interpreterField = NodeJsInterpreterField(project, false)
         val packageField = NodePackageField(interpreterField, RSLINT_PACKAGE_NAME)
-        return panel {
+        dialogPanel = panel {
             lateinit var disabledRadioCell: Cell<JBRadioButton>
             lateinit var manualRadioCell: Cell<JBRadioButton>
             buttonsGroup {
@@ -73,6 +78,9 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
                                 { state.nodeInterpreter = it.referenceName.takeUnless { _ -> it.isProjectRef } },
                             ),
                         )
+                        .validationOnApply { field ->
+                            manualError { validateNodeInterpreter(project, field.interpreter) }?.let(::error)
+                        }
                 }
                 row("Rslint package:") {
                     cell(packageField)
@@ -85,20 +93,29 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
                                 { state.rslintPackage = it.systemIndependentPath.ifEmpty { null } },
                             ),
                         )
+                        .validationOnApply { field ->
+                            manualError { validateRslintPackage(field.selected.systemDependentPath) }?.let(::error)
+                        }
                 }
                 buttonsGroup("Configuration file:") {
                     row {
                         radioButton("Automatic search", false)
                     }
                     row {
-                        val configFileRadioButton = radioButton("", true)
+                        val configFileRadioCell = radioButton("", true)
+                        configFileRadioButton = configFileRadioCell.component
                         textFieldWithBrowseButton(
                             FileChooserDescriptorFactory.singleFile().withTitle("Select Rslint Configuration File"),
                             project,
                         )
                             .align(AlignX.FILL)
                             .bindText({ state.configFile.orEmpty() }, { state.configFile = it.ifEmpty { null } })
-                            .enabledIf(configFileRadioButton.selected)
+                            .enabledIf(configFileRadioCell.selected)
+                            .validationOnApply { field ->
+                                manualError {
+                                    validateConfigFile(field.text).takeIf { configFileRadioButton.isSelected }
+                                }?.let(::error)
+                            }
                     }
                 }.bind(state::useConfigFile)
             }.visibleIf(manualRadioCell.selected)
@@ -107,6 +124,9 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
                     .align(AlignX.FILL)
                     .bindText({ state.filesPattern ?: DEFAULT_FILES_PATTERN }, { state.filesPattern = it })
                     .comment("Glob pattern of the files to lint, relative to the project root")
+                    .validationOnApply { field ->
+                        validateFilesPattern(field.text).takeUnless { disabledRadioButton.isSelected }?.let(::error)
+                    }
             }.enabledIf(disabledRadioCell.selected.not())
             row {
                 fixOnSaveCheckBox = checkBox("Run rslint --fix on save")
@@ -114,11 +134,18 @@ class RslintConfigurable(private val project: Project) : BoundSearchableConfigur
                     .component
             }.enabledIf(disabledRadioCell.selected.not())
         }
+        return dialogPanel
     }
 
+    // Validation errors are shown under the fields and keep invalid settings from being applied.
     override fun apply() {
+        dialogPanel.validateAll().firstOrNull()?.let { throw ConfigurationException(it.message) }
         super.apply()
         LspClientManager.getInstance(project).stopAndRestartClientsIfNeeded(RslintLspIntegrationProvider::class.java)
+    }
+
+    private fun manualError(validate: () -> String?): String? {
+        return if (manualRadioButton.isSelected) validate() else null
     }
 
     companion object {

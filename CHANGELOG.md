@@ -10,5 +10,6 @@
 - Fix Rslint Problems action in the editor context menu and Run rslint --fix on save.
 - Automatic configuration: `rslint.config.*` and `@rslint/core` are discovered above each linted file.
 - Manual configuration: Node.js interpreter, `@rslint/core` package and configuration file.
+- Validation of the manual configuration fields.
 - Run for files glob pattern.
 - Rslint status in the Language Services widget of the status bar, including config loading errors.

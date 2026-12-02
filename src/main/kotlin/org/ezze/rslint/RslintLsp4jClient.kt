@@ -13,7 +13,7 @@ class RslintLsp4jClient(
 ) : Lsp4jClient(handler) {
     @JsonNotification("rstack/rslintConfigDependency")
     fun configDependencyStatus(status: JsonObject) {
-        val problem = describeProblem(status)
+        val problem = describeConfigProblem(status)
         if (problem != null && problem != descriptor.configProblem) {
             NotificationGroupManager.getInstance()
                 .getNotificationGroup("Rslint")
@@ -22,17 +22,18 @@ class RslintLsp4jClient(
         }
         descriptor.configProblem = problem
     }
+}
 
-    private fun describeProblem(status: JsonObject): String? {
-        return when (status.get("kind")?.asString) {
-            "missing" -> {
-                val failure = status.getAsJsonObject("failure")
-                "Cannot load ${failure.get("configPath").asString}: ${failure.get("cause").asString}. " +
-                    "Install the project dependencies to enable Rslint for this config."
-            }
-            "plugin" -> "Rslint ESLint plugin host failed: ${status.get("cause").asString}"
-            "error" -> "Rslint config error: ${status.get("message").asString}"
-            else -> null
+/** Describes a config problem reported by the lint worker, or returns `null` when the config is fine. */
+internal fun describeConfigProblem(status: JsonObject): String? {
+    return when (status.get("kind")?.asString) {
+        "missing" -> {
+            val failure = status.getAsJsonObject("failure")
+            "Cannot load ${failure.get("configPath").asString}: ${failure.get("cause").asString}. " +
+                "Install the project dependencies to enable Rslint for this config."
         }
+        "plugin" -> "Rslint ESLint plugin host failed: ${status.get("cause").asString}"
+        "error" -> "Rslint config error: ${status.get("message").asString}"
+        else -> null
     }
 }
