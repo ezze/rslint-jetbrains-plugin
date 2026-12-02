@@ -1,0 +1,49 @@
+<idea-plugin>
+    <id>org.ezze.rslint</id>
+    <name>Rslint</name>
+    <vendor>Dmitriy Pushkov</vendor>
+    <description><![CDATA[
+        <p>Integrates <a href="https://rslint.rs">Rslint</a> through its language server: diagnostics,
+        quick fixes and fixing all problems in a file, manually or on save.</p>
+        <p>Rslint is resolved from the project's <code>node_modules/@rslint/core</code>
+        and runs with the project's Node.js interpreter.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lsp</depends>
+    <depends>JavaScript</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.integrationProvider implementation="org.ezze.rslint.RslintLspIntegrationProvider"/>
+        <projectConfigurable
+            id="settings.javascript.linters.rslint"
+            parentId="Settings.JavaScript.Linters"
+            instance="org.ezze.rslint.settings.RslintConfigurable"
+            displayName="Rslint"/>
+        <actionOnSaveInfoProvider
+            id="RslintOnSaveInfoProvider"
+            implementation="org.ezze.rslint.fix.RslintActionOnSaveInfoProvider"
+            order="after EsLintOnSaveInfoProvider, before PrettierOnSaveInfoProvider"/>
+        <actionOnSave
+            id="RslintActionOnSave"
+            implementation="org.ezze.rslint.fix.RslintFixAllOnSave"
+            order="after ESLintActionOnSave, before PrettierActionOnSave"/>
+        <notificationGroup id="Rslint" displayType="BALLOON"/>
+    </extensions>
+
+    <projectListeners>
+        <listener
+            class="org.ezze.rslint.RslintConfigFileListener"
+            topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </projectListeners>
+
+    <actions>
+        <action
+            id="org.ezze.rslint.FixAll"
+            class="org.ezze.rslint.fix.RslintFixAllAction"
+            text="Fix Rslint Problems"
+            description="Applies all Rslint auto-fixes to the current file">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
