@@ -13,6 +13,8 @@ import org.eclipse.lsp4j.CodeActionContext
 import org.eclipse.lsp4j.CodeActionParams
 import org.eclipse.lsp4j.Position
 import org.eclipse.lsp4j.Range
+import org.ezze.rslint.fix.RslintFixAllAction
+import org.ezze.rslint.fix.RslintFixAllOnSave
 import org.ezze.rslint.fix.fixAllRslintProblems
 import org.ezze.rslint.settings.RslintMode
 
@@ -52,6 +54,47 @@ class RslintIntegrationTest : RslintTestCase() {
         waitFor("problems to be fixed") { document.text.takeIf { it.startsWith("let value") } }
     }
 
+    fun `test Fix Rslint Problems action fixes the file`() {
+        createFile("app/rslint.config.mjs", "export default [{ rules: { 'no-var': 'error' } }];\n")
+        val file = createFile("app/src/probe.js", "var value = 1;\nexport { value };\n")
+        myFixture.configureFromExistingVirtualFile(file)
+        waitForHighlight()
+
+        val presentation = myFixture.testAction(RslintFixAllAction())
+
+        assertTrue(presentation.isEnabledAndVisible)
+        waitFor("problems to be fixed") { myFixture.editor.document.text.takeIf { it.startsWith("let value") } }
+    }
+
+    fun `test fix on save fixes the file`() {
+        createFile("app/rslint.config.mjs", "export default [{ rules: { 'no-var': 'error' } }];\n")
+        val file = createFile("app/src/probe.js", "var value = 1;\nexport { value };\n")
+        myFixture.configureFromExistingVirtualFile(file)
+        waitForHighlight()
+        val document = myFixture.editor.document
+
+        RslintProjectService.getInstance(project).coroutineScope.launch { RslintFixAllOnSave().updateDocument(project, document) }
+
+        waitFor("problems to be fixed") { document.text.takeIf { it.startsWith("let value") } }
+    }
+
+    fun `test fixing a file without problems keeps it`() {
+        createFile("app/rslint.config.mjs", "export default [{ rules: { 'no-var': 'error' } }];\n")
+        val file = createFile("app/src/probe.js", "const value = 1;\nexport { value };\n")
+        myFixture.configureFromExistingVirtualFile(file)
+        waitFor("Rslint server to start") { RslintProjectService.getInstance(project).findRunningClient(file) }
+        val document = myFixture.editor.document
+        var finished = false
+
+        RslintProjectService.getInstance(project).coroutineScope.launch {
+            fixAllRslintProblems(project, document)
+            finished = true
+        }
+
+        waitFor("fixing to finish") { true.takeIf { finished } }
+        assertEquals("const value = 1;\nexport { value };\n", document.text)
+    }
+
     fun `test disable comment gets the indentation of the line`() {
         createFile("app/rslint.config.mjs", "export default [{ rules: { 'no-var': 'error' } }];\n")
         val file = createFile("app/src/probe.js", "export function probe() {\n  var value = 1;\n  return value;\n}\n")
@@ -68,7 +111,9 @@ class RslintIntegrationTest : RslintTestCase() {
             .orEmpty()
             .mapNotNull { it.right }
             .first { it.title == "Disable no-var for this line" }
+        // Quick fixes and intentions share the code action, which must not be indented twice.
         RslintCodeActionsSupport().createQuickFix(client, disableAction)
+        RslintCodeActionsSupport().createIntentionAction(client, disableAction)
 
         val edit = disableAction.edit.changes.values.single().single()
         assertEquals("  // rslint-disable-next-line no-var\n", edit.newText)

@@ -66,7 +66,7 @@ jobs:
           COVERAGE: ${{ needs.test.outputs.coverage }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$COVERAGE" -ge 80 ]; then color=brightgreen; elif [ "$COVERAGE" -ge 60 ]; then color=yellow; else color=red; fi
+          if [ "$COVERAGE" -ge 90 ]; then color=brightgreen; elif [ "$COVERAGE" -ge 60 ]; then color=yellow; else color=red; fi
           mkdir badges && cd badges
           git init -q -b badges
           printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$COVERAGE" "$color" > coverage.json

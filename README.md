@@ -47,7 +47,7 @@ $ ./gradlew check
 ```
 
 - `buildPlugin` writes the plugin archive to `build/distributions`.
-- `check` runs the plugin unit and integration tests (the latter start the bundled worker with the `@rslint/core` version pinned in `worker/package.json` through the IDE LSP client), the worker tests and the coverage verification (at least 80% of lines).
+- `check` runs the plugin unit and integration tests (the latter start the bundled worker with the `@rslint/core` version pinned in `worker/package.json` through the IDE LSP client), the worker tests and the coverage verification (at least 90% of lines).
 - `koverHtmlReport` writes the coverage report to `build/reports/kover/html`.
 - `runIde` starts a sandbox IDE with the plugin.
 
