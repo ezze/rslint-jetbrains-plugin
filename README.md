@@ -60,7 +60,7 @@ The search is controlled by Gradle properties of this project, set with `-P` or 
 
 ## Releasing
 
-1. Describe the changes in `CHANGELOG.md` under `[Unreleased]`, then move them to the new version section with `./gradlew patchChangelog` and bump `pluginVersion` in `gradle.properties`.
+1. Describe the changes in `CHANGELOG.md` under `## Unreleased`, bump `pluginVersion` in `gradle.properties` and move the changes to the new version section with `./gradlew patchChangelog`.
 2. Push to `main`.
 3. Run the Release workflow manually in GitHub Actions. It runs the build and the tests, and only if both succeed, creates the `v<pluginVersion>` tag on the built commit and the release with the plugin archive and the version's `CHANGELOG.md` section as release notes. Tags are not created manually.
 

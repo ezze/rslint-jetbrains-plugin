@@ -40,10 +40,11 @@ jobs:
             echo "::error::Release $tag already exists, bump pluginVersion in gradle.properties"
             exit 1
           fi
-          if ! ./gradlew getChangelog --project-version="$version" --no-header --no-summary -q > release-notes.md; then
+          if ! ./gradlew getChangelog --project-version="$version" --no-header --no-summary -q > changes.md; then
             echo "::error::CHANGELOG.md has no section for $version"
             exit 1
           fi
+          { printf '### Changes\n\n'; cat changes.md; } > release-notes.md
           since_build=$(grep '^pluginSinceBuild=' gradle.properties | cut -d= -f2)
           core_version=$(node -p "require('./worker/package.json').devDependencies['@rslint/core']")
           git -C rstack-editor fetch -q --tags

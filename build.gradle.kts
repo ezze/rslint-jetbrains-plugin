@@ -70,7 +70,7 @@ intellijPlatform {
         changeNotes = provider {
             with(changelog) {
                 renderItem(
-                    (getOrNull(project.version.toString()) ?: getUnreleased()).withHeader(false).withEmptySections(false),
+                    (getOrNull(project.version.toString()) ?: getLatest()).withHeader(false).withEmptySections(false),
                     Changelog.OutputType.HTML,
                 )
             }
@@ -83,9 +83,12 @@ intellijPlatform {
 }
 
 changelog {
-    // Sections are headed as "## 1.2.3 (2026-12-31)" and "## Unreleased".
+    // Sections are headed as "## 1.2.3 (2026-12-31)" and "## Unreleased" and list changes without groups;
+    // the unreleased section exists only while it has changes.
     header = provider { "${version.get()} (${date()})" }
     unreleasedTerm = "Unreleased"
+    groups.empty()
+    keepUnreleasedSection = false
 }
 
 val workerDirectory = layout.projectDirectory.dir("worker")

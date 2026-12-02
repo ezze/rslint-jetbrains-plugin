@@ -1,10 +1,6 @@
 # Changelog
 
-## Unreleased
-
 ## 0.1.0 (2026-12-02)
-
-### Added
 
 - Rslint diagnostics and quick fixes in the editor through the Rslint language server, including disabling a rule for a line.
 - Fix Rslint Problems action in the editor context menu and Run rslint --fix on save.
