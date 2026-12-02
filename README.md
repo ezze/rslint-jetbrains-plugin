@@ -1,4 +1,4 @@
-# <img src="src/main/resources/META-INF/pluginIcon.svg" width="32" height="32" alt=""> rslint-jetbrains-plugin
+# <img src="src/main/resources/META-INF/pluginIcon.svg" width="24" height="24" alt=""> rslint-jetbrains-plugin
 
 [![Latest release](https://img.shields.io/github/v/release/ezze/rslint-jetbrains-plugin)](https://github.com/ezze/rslint-jetbrains-plugin/releases/latest)
 [![Build](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml/badge.svg)](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml)
