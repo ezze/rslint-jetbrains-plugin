@@ -27,6 +27,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.coverage.outputs.percent }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,8 +39,12 @@ jobs:
       - run: ./gradlew check koverHtmlReport koverLog | tee build-output.txt
 
       - name: Coverage summary
+        id: coverage
         if: always()
-        run: grep 'application line coverage' build-output.txt >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          grep 'application line coverage' build-output.txt >> "$GITHUB_STEP_SUMMARY" || true
+          percent=$(grep -oP 'application line coverage: \K[0-9.]+' build-output.txt || true)
+          echo "percent=${percent%.*}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -47,3 +53,24 @@ jobs:
           path: |
             build/reports/tests
             build/reports/kover/html
+
+  # Publishes the coverage of main as a shields.io endpoint JSON to the "badges" branch, read by the README badge.
+  coverage-badge:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          COVERAGE: ${{ needs.test.outputs.coverage }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$COVERAGE" -ge 80 ]; then color=brightgreen; elif [ "$COVERAGE" -ge 60 ]; then color=yellow; else color=red; fi
+          mkdir badges && cd badges
+          git init -q -b badges
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$COVERAGE" "$color" > coverage.json
+          git add coverage.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Coverage $COVERAGE%"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" badges

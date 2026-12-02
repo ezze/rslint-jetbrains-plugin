@@ -7,6 +7,9 @@ jobs:
   # Build and tests must pass before publishing.
   checks:
     uses: ./.github/workflows/build.yml
+    # Reusable workflow jobs can't get more permissions than the caller grants (the coverage badge job needs them).
+    permissions:
+      contents: write
 
   release:
     needs: checks

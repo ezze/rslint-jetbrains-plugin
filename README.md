@@ -2,6 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/ezze/rslint-jetbrains-plugin)](https://github.com/ezze/rslint-jetbrains-plugin/releases/latest)
 [![Build](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml/badge.svg)](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ezze/rslint-jetbrains-plugin/badges/coverage.json)](https://github.com/ezze/rslint-jetbrains-plugin/actions/workflows/build.yml)
 
 Unofficial plugin integrating [Rslint](https://rslint.rs) into JetBrains IDEs with JavaScript support (WebStorm, IntelliJ IDEA Ultimate, PhpStorm, PyCharm Professional, GoLand, RubyMine, Rider; 2026.3+) through its language server:
 
